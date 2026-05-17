@@ -1,0 +1,24 @@
+---
+pid: 26700
+cwd: |
+  C:\Users\Christian
+---
+PS C:\Users\Christian>
+ *  History restored 
+
+PS C:\Users\Christian> 
+ *  History restored 
+
+PS C:\Users\Christian> 
+ *  History restored 
+
+PS C:\Users\Christian> 
+ *  History restored 
+
+PS C:\Users\Christian> 
+ *  History restored 
+
+PS C:\Users\Christian>
+ *  History restored 
+
+PS C:\Users\Christian> 

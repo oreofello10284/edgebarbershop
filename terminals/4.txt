@@ -1,0 +1,107 @@
+---
+pid: 30980
+cwd: |
+  C:\Users\Christian\.cursor\projects\empty-window
+---
+ GET /about 200 in 94ms
+ GET / 200 in 96ms
+ GET /about 200 in 103ms
+ GET / 200 in 104ms
+ ✓ Compiled in 179ms (845 modules)
+ GET /about 200 in 54ms
+ GET / 200 in 55ms
+ ✓ Compiled in 463ms (849 modules)
+ ✓ Compiled in 160ms (849 modules)
+ GET /about 200 in 96ms
+ ✓ Compiled /contact in 194ms (856 modules)
+ GET /contact 200 in 231ms
+ ✓ Compiled /api/questions in 215ms (877 modules)
+ POST /api/questions 201 in 323ms
+ GET /login 200 in 39ms
+ GET / 200 in 24ms
+ ✓ Compiled in 162ms (877 modules)
+ GET /book 200 in 57ms
+ GET /about 200 in 21ms
+ GET /contact 200 in 18ms
+ GET /contact 200 in 12ms
+ GET /login 200 in 17ms
+ ✓ Compiled /api/appointments in 136ms (625 modules)
+ GET /api/appointments 200 in 179ms
+ GET / 200 in 95ms
+ GET /barber 200 in 30ms
+ GET /api/questions 200 in 30ms
+ GET /api/appointments 200 in 37ms
+ GET /api/questions 200 in 15ms
+ GET /api/appointments 200 in 14ms
+ GET /api/questions 200 in 7ms
+ GET /api/questions 200 in 11ms
+ GET /api/appointments 200 in 12ms
+ PATCH /api/questions 200 in 9ms
+ GET / 200 in 45ms
+ GET /contact 200 in 17ms
+ GET /login 200 in 18ms
+ GET /api/appointments 200 in 7ms
+ GET / 200 in 229ms
+ GET /barber 200 in 14ms
+ GET /api/questions 200 in 11ms
+ GET /api/appointments 200 in 12ms
+ GET /api/questions 200 in 6ms
+ GET /api/appointments 200 in 9ms
+ GET /api/appointments 200 in 12ms
+ GET /api/questions 200 in 13ms
+ PATCH /api/appointments 200 in 10ms
+ GET /api/questions 200 in 7ms
+ GET /contact 200 in 14ms
+ GET /about 200 in 20ms
+ GET /book 200 in 22ms
+ GET / 200 in 19ms
+ ✓ Compiled in 231ms (511 modules)
+ GET / 200 in 178ms
+ GET /book 200 in 27ms
+ GET / 200 in 20ms
+ GET / 200 in 91ms
+ GET /book 200 in 16ms
+ GET / 200 in 16ms
+ GET /book 200 in 17ms
+ ✓ Compiled /about in 126ms (513 modules)
+ GET /about 200 in 213ms
+ GET /contact 200 in 18ms
+ GET /barber 200 in 18ms
+ ✓ Compiled /api/questions in 92ms (622 modules)
+ ✓ Compiled (625 modules)
+ GET /api/questions 200 in 335ms
+ GET /api/appointments 200 in 341ms
+ GET /api/questions 200 in 9ms
+ GET /api/appointments 200 in 11ms
+ GET / 200 in 41ms
+ GET /book 200 in 26ms
+ ✓ Compiled /api/slots in 210ms (627 modules)
+ GET /api/slots?date=2026-05-17&serviceId=haircut 200 in 252ms
+ ✓ Compiled in 464ms (977 modules)
+ GET /book 200 in 67ms
+ ✓ Compiled in 229ms (963 modules)
+ GET /contact 200 in 40ms
+ ✓ Compiled /about in 135ms (513 modules)
+ GET /about 200 in 255ms
+ GET /book 200 in 20ms
+ GET / 200 in 20ms
+ GET / 200 in 87ms
+ GET /contact 200 in 17ms
+ GET /login 200 in 19ms
+ GET / 200 in 30ms
+ GET / 200 in 42ms
+ GET /login 200 in 12ms
+ ✓ Compiled in 275ms (856 modules)
+ GET / 200 in 118ms
+ GET / 200 in 44ms
+ GET /login 200 in 20ms
+ ✓ Compiled in 162ms (854 modules)
+ ✓ Compiled /about in 85ms (513 modules)
+ GET /about 200 in 131ms
+ GET / 200 in 20ms
+ GET /book 200 in 25ms
+ GET / 200 in 17ms
+
+ *  History restored 
+
+PS C:\Users\Christian\.cursor\projects\empty-window> 

@@ -1,0 +1,5 @@
+node_modules
+.next
+data/appointments.json
+data/questions.json
+.env*.local

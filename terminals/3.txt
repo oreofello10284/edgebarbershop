@@ -1,0 +1,12 @@
+---
+pid: 25208
+cwd: |
+  C:\Users\Christian\.cursor\projects\empty-window
+---
+PS C:\Users\Christian\.cursor\projects\empty-window> 
+ *  History restored 
+
+PS C:\Users\Christian\.cursor\projects\empty-window> 
+ *  History restored 
+
+PS C:\Users\Christian\.cursor\projects\empty-window> 

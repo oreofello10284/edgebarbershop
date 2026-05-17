@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f5f0e8;
+  --color-charcoal: #1a1714;
+  --color-walnut: #2d2620;
+  --color-brass: #c9a227;
+  --color-brass-light: #e8c84a;
+  --color-rust: #8b3a2a;
+  --color-edge: #8b0000;
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

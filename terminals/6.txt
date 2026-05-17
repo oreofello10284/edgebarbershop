@@ -1,0 +1,6 @@
+---
+pid: 27700
+cwd: |
+  C:\Users\Christian
+---
+PS C:\Users\Christian>
