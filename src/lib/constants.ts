@@ -1,4 +1,4 @@
-import type { Service, TimeRange } from "./types";
+import type { BarberId, Service, TimeRange } from "./types";
 
 export const SHOP_NAME = "Edge Barbershop";
 export const SHOP_TAGLINE = "Sharp cuts. Clean lines. Merced, CA.";
@@ -34,6 +34,13 @@ export const SERVICES: Service[] = [
     price: 80,
     description: "We come to you. Includes travel within the Merced area.",
   },
+];
+
+export const BARBERS: { id: BarberId; name: string }[] = [
+  { id: "barber-1", name: "Barber 1" },
+  { id: "barber-2", name: "Barber 2" },
+  { id: "barber-3", name: "Barber 3" },
+  { id: "anyone", name: "Whoever is available" },
 ];
 
 /** 0 = Sunday … 6 = Saturday */

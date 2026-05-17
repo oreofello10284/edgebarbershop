@@ -3,15 +3,16 @@
 import { addDays, format, parse } from "date-fns";
 import { useCallback, useEffect, useState } from "react";
 import {
+  BARBERS,
   BOOKING_DAYS_AHEAD,
   isOpenDay,
   SERVICES,
   SHOP_ADDRESS,
   SHOP_PHONE,
 } from "@/lib/constants";
-import type { ServiceId } from "@/lib/types";
+import type { BarberId, ServiceId } from "@/lib/types";
 
-type Step = "service" | "date" | "time" | "details" | "done";
+type Step = "service" | "barber" | "date" | "time" | "details" | "done";
 
 function buildDateOptions(): Date[] {
   const options: Date[] = [];
@@ -33,6 +34,7 @@ function formatTime12(time24: string): string {
 export function BookingForm() {
   const [step, setStep] = useState<Step>("service");
   const [serviceId, setServiceId] = useState<ServiceId | null>(null);
+  const [barberId, setBarberId] = useState<BarberId | "">("");
   const [date, setDate] = useState("");
   const [dateMenuOpen, setDateMenuOpen] = useState(false);
   const [time, setTime] = useState("");
@@ -48,16 +50,26 @@ export function BookingForm() {
     date: string;
     time: string;
     service: string;
+    barber: string;
   } | null>(null);
 
   const dateOptions = buildDateOptions();
 
-  const loadSlots = useCallback(async (d: string, sid: ServiceId) => {
+  const loadSlots = useCallback(async (d: string, sid: ServiceId, bid: BarberId) => {
     setLoadingSlots(true);
     setError("");
     try {
-      const res = await fetch(`/api/slots?date=${d}&serviceId=${sid}`);
+      const res = await fetch(
+        `/api/slots?date=${encodeURIComponent(d)}&serviceId=${encodeURIComponent(
+          sid
+        )}&barberId=${encodeURIComponent(bid)}`
+      );
       const data = await res.json();
+      if (!res.ok) {
+        setSlots([]);
+        setError(data.error || "Could not load times. Please try again.");
+        return;
+      }
       setSlots(data.slots ?? []);
       if ((data.slots ?? []).length === 0) {
         setError("No openings on this day. Try another date.");
@@ -70,12 +82,13 @@ export function BookingForm() {
   }, []);
 
   useEffect(() => {
-    if (date && serviceId) {
-      loadSlots(date, serviceId);
+    if (date && serviceId && barberId) {
+      loadSlots(date, serviceId, barberId);
     }
-  }, [date, serviceId, loadSlots]);
+  }, [date, serviceId, barberId, loadSlots]);
 
   const selectedService = SERVICES.find((s) => s.id === serviceId);
+  const selectedBarber = BARBERS.find((barber) => barber.id === barberId);
   const selectedDate = dateOptions.find((d) => format(d, "yyyy-MM-dd") === date);
   const selectedDateLabel = selectedDate
     ? format(selectedDate, "EEEE, MMM d")
@@ -83,7 +96,7 @@ export function BookingForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!serviceId || !date || !time) return;
+    if (!serviceId || !barberId || !date || !time) return;
 
     let bookingNotes = notes.trim();
     if (serviceId === "kids" && !notes.trim()) {
@@ -107,6 +120,7 @@ export function BookingForm() {
           customerPhone: phone,
           customerEmail: email || undefined,
           serviceId,
+          barberId,
           date,
           time,
           notes: bookingNotes || undefined,
@@ -118,6 +132,7 @@ export function BookingForm() {
         date,
         time,
         service: selectedService?.name ?? "",
+        barber: selectedBarber?.name ?? "",
       });
       setStep("done");
     } catch (err) {
@@ -137,6 +152,8 @@ export function BookingForm() {
         <p className="mt-3 text-cream/80">
           <strong>{confirmation.service}</strong>
           <br />
+          {confirmation.barber}
+          <br />
           {format(new Date(confirmation.date + "T12:00:00"), "EEEE, MMMM d, yyyy")} at{" "}
           {formatTime12(confirmation.time)}
         </p>
@@ -148,6 +165,7 @@ export function BookingForm() {
           onClick={() => {
             setStep("service");
             setServiceId(null);
+            setBarberId("");
             setDate("");
             setTime("");
             setConfirmation(null);
@@ -166,14 +184,15 @@ export function BookingForm() {
       className="rounded-2xl border border-brass/20 bg-walnut/90 p-6 shadow-2xl sm:p-8"
     >
       <div className="mb-6 flex gap-2">
-        {(["service", "date", "time", "details"] as const).map((s, i) => (
+        {(["service", "barber", "date", "time", "details"] as const).map((s, i) => (
           <div
             key={s}
             className={`h-1 flex-1 rounded-full transition ${
               (step === "service" && i === 0) ||
-              (step === "date" && i <= 1) ||
-              (step === "time" && i <= 2) ||
-              (step === "details" && i <= 3)
+              (step === "barber" && i <= 1) ||
+              (step === "date" && i <= 2) ||
+              (step === "time" && i <= 3) ||
+              (step === "details" && i <= 4)
                 ? "bg-brass"
                 : "bg-cream/10"
             }`}
@@ -197,7 +216,8 @@ export function BookingForm() {
                   type="button"
                   onClick={() => {
                     setServiceId(service.id);
-                    setStep("date");
+                    setBarberId("");
+                    setStep("barber");
                     setDate(format(dateOptions[0], "yyyy-MM-dd"));
                     setDateMenuOpen(false);
                     setTime("");
@@ -221,7 +241,7 @@ export function BookingForm() {
         </div>
       )}
 
-      {step === "date" && selectedService && (
+      {step === "barber" && selectedService && (
         <div>
           <button
             type="button"
@@ -230,8 +250,52 @@ export function BookingForm() {
           >
             ← Change service
           </button>
+          <h2 className="font-display text-2xl text-brass">Choose your barber</h2>
+          <p className="mt-1 text-sm text-cream/60">
+            Pick a barber, or choose whoever is available so any barber can take the appointment.
+          </p>
+
+          <label className="mt-6 block text-sm font-medium text-cream">Barber</label>
+          <select
+            value={barberId}
+            onChange={(e) => {
+              setBarberId(e.target.value as BarberId | "");
+              setTime("");
+            }}
+            className="mt-1 w-full rounded-lg border border-cream/20 bg-charcoal px-4 py-3 text-cream focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
+          >
+            <option value="">Choose a barber</option>
+            {BARBERS.map((barber) => (
+              <option key={barber.id} value={barber.id}>
+                {barber.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            disabled={!barberId}
+            onClick={() => setStep("date")}
+            className="mt-8 w-full rounded-lg bg-brass py-3 font-semibold text-charcoal transition hover:bg-brass-light disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {step === "date" && selectedService && (
+        <div>
+          <button
+            type="button"
+            onClick={() => setStep("barber")}
+            className="mb-4 text-sm font-medium text-brass hover:underline"
+          >
+            ← Change barber
+          </button>
           <h2 className="font-display text-2xl text-brass">Pick a date</h2>
-          <p className="mt-1 text-sm text-cream/60">{selectedService.name}</p>
+          <p className="mt-1 text-sm text-cream/60">
+            {selectedService.name} · {selectedBarber?.name}
+          </p>
           {serviceId === "kids" && (
             <p className="mt-2 rounded-lg bg-rust/20 px-3 py-2 text-xs text-cream">
               Kids haircut is for ages 1–5 only.
@@ -304,7 +368,8 @@ export function BookingForm() {
           </button>
           <h2 className="font-display text-2xl text-brass">Pick a time</h2>
           <p className="mt-1 text-sm text-cream/60">
-            {selectedService.name} · {date && format(new Date(date + "T12:00:00"), "EEEE, MMM d")}
+            {selectedService.name} · {selectedBarber?.name} ·{" "}
+            {date && format(new Date(date + "T12:00:00"), "EEEE, MMM d")}
           </p>
 
           <label className="mt-6 block text-sm font-medium text-cream">Available time</label>
@@ -353,6 +418,7 @@ export function BookingForm() {
             {selectedService?.name} ·{" "}
             {date && format(new Date(date + "T12:00:00"), "MMM d")} at{" "}
             {time && formatTime12(time)}
+            {selectedBarber && <> · {selectedBarber.name}</>}
           </p>
 
           <div className="mt-6 space-y-4">

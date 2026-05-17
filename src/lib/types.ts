@@ -2,6 +2,8 @@ export type AppointmentStatus = "pending" | "confirmed" | "cancelled";
 
 export type ServiceId = "haircut" | "kids" | "haircut-beard" | "house-call";
 
+export type BarberId = "barber-1" | "barber-2" | "barber-3" | "anyone";
+
 export interface Service {
   id: ServiceId;
   name: string;
@@ -23,6 +25,7 @@ export interface Appointment {
   customerPhone: string;
   customerEmail?: string;
   serviceId: ServiceId;
+  barberId?: BarberId;
   date: string;
   time: string;
   status: AppointmentStatus;

@@ -12,12 +12,13 @@ import {
   startOfDay,
 } from "date-fns";
 import {
+  BARBERS,
   getHoursForDay,
   isOpenDay,
   SERVICES,
   SLOT_INTERVAL_MINUTES,
 } from "./constants";
-import type { Appointment, AppointmentStatus, ServiceId } from "./types";
+import type { Appointment, AppointmentStatus, BarberId, ServiceId } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "appointments.json");
@@ -51,14 +52,18 @@ export async function createAppointment(
   data: Omit<Appointment, "id" | "status" | "createdAt">
 ): Promise<Appointment> {
   const all = await ensureDataFile();
-  const conflict = all.find(
-    (a) =>
-      a.date === data.date &&
-      a.time === data.time &&
-      a.status !== "cancelled"
+  const booked = all.filter((a) => a.date === data.date && a.status !== "cancelled");
+  const serviceDuration = getServiceDuration(data.serviceId);
+  const appointmentStart = parse(
+    `${data.date} ${data.time}`,
+    "yyyy-MM-dd HH:mm",
+    new Date()
   );
-  if (conflict) {
-    throw new Error("This time slot is already booked.");
+  const appointmentEnd = addMinutes(appointmentStart, serviceDuration);
+  const barberId = data.barberId ?? "anyone";
+
+  if (!hasBarberCapacity(booked, appointmentStart, appointmentEnd, barberId)) {
+    throw new Error("This time slot is already booked for that barber.");
   }
 
   const appointment: Appointment = {
@@ -88,6 +93,10 @@ function getServiceDuration(serviceId: ServiceId): number {
   return SERVICES.find((s) => s.id === serviceId)?.durationMinutes ?? 30;
 }
 
+const BOOKABLE_BARBER_IDS = BARBERS.filter((barber) => barber.id !== "anyone").map(
+  (barber) => barber.id
+);
+
 function parseTimeOnDate(date: Date, timeStr: string): Date {
   const [h, m] = timeStr.split(":").map(Number);
   return setMinutes(setHours(date, h), m);
@@ -109,9 +118,42 @@ function overlaps(
   return aStart < bEnd && bStart < aEnd;
 }
 
+function appointmentOverlapsSlot(
+  appointment: Appointment,
+  slotStart: Date,
+  slotEnd: Date
+): boolean {
+  const apptDuration = getServiceDuration(appointment.serviceId);
+  const apptStart = parse(
+    `${appointment.date} ${appointment.time}`,
+    "yyyy-MM-dd HH:mm",
+    new Date()
+  );
+  const apptEnd = addMinutes(apptStart, apptDuration);
+  return overlaps(slotStart, slotEnd, apptStart, apptEnd);
+}
+
+function hasBarberCapacity(
+  booked: Appointment[],
+  slotStart: Date,
+  slotEnd: Date,
+  barberId: BarberId
+): boolean {
+  const overlapping = booked.filter((appt) =>
+    appointmentOverlapsSlot(appt, slotStart, slotEnd)
+  );
+  if (overlapping.length >= BOOKABLE_BARBER_IDS.length) return false;
+
+  return (
+    barberId === "anyone" ||
+    !overlapping.some((appt) => appt.barberId === barberId)
+  );
+}
+
 export async function getAvailableSlots(
   dateStr: string,
-  serviceId: ServiceId
+  serviceId: ServiceId,
+  barberId: BarberId = "anyone"
 ): Promise<string[]> {
   const date = parse(dateStr, "yyyy-MM-dd", new Date());
   if (!isOpenDay(date.getDay())) return [];
@@ -132,21 +174,12 @@ export async function getAvailableSlots(
       const slotEnd = addMinutes(cursor, duration);
       const timeLabel = format(cursor, "HH:mm");
 
-      const blocked = booked.some((appt) => {
-        const apptDuration = getServiceDuration(appt.serviceId);
-        const apptStart = parse(
-          `${appt.date} ${appt.time}`,
-          "yyyy-MM-dd HH:mm",
-          new Date()
-        );
-        const apptEnd = addMinutes(apptStart, apptDuration);
-        return overlaps(cursor, slotEnd, apptStart, apptEnd);
-      });
+      const available = hasBarberCapacity(booked, cursor, slotEnd, barberId);
 
       const tooSoon =
         isSameDay(date, new Date()) && isBefore(cursor, new Date());
 
-      if (!blocked && !tooSoon && !slots.includes(timeLabel)) {
+      if (available && !tooSoon && !slots.includes(timeLabel)) {
         slots.push(timeLabel);
       }
 

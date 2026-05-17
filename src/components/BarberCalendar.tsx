@@ -12,7 +12,7 @@ import {
   subMonths,
 } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SERVICES } from "@/lib/constants";
+import { BARBERS, SERVICES } from "@/lib/constants";
 import type { Appointment, AppointmentStatus } from "@/lib/types";
 
 interface BarberCalendarProps {
@@ -212,6 +212,7 @@ export function BarberCalendar({ pin }: BarberCalendarProps) {
             <ul className="mt-4 space-y-3">
               {dayAppointments.map((appt) => {
                 const service = SERVICES.find((s) => s.id === appt.serviceId);
+                const barber = BARBERS.find((b) => b.id === appt.barberId);
                 return (
                   <li
                     key={appt.id}
@@ -222,6 +223,9 @@ export function BarberCalendar({ pin }: BarberCalendarProps) {
                         <p className="text-lg font-semibold">{formatTime12(appt.time)}</p>
                         <p className="font-medium">{appt.customerName}</p>
                         <p className="text-sm opacity-80">{service?.name}</p>
+                        <p className="text-sm opacity-80">
+                          {barber?.name ?? "Whoever is available"}
+                        </p>
                         <p className="mt-1 text-sm opacity-70">{appt.customerPhone}</p>
                         {appt.notes && (
                           <p className="mt-2 text-xs italic opacity-70">
@@ -285,6 +289,7 @@ export function BarberCalendar({ pin }: BarberCalendarProps) {
             .slice(0, 8)
             .map((appt) => {
               const service = SERVICES.find((s) => s.id === appt.serviceId);
+              const barber = BARBERS.find((b) => b.id === appt.barberId);
               return (
                 <li
                   key={appt.id}
@@ -292,7 +297,8 @@ export function BarberCalendar({ pin }: BarberCalendarProps) {
                 >
                   <span className="text-cream/80">
                     {format(parse(appt.date, "yyyy-MM-dd", new Date()), "MMM d")} ·{" "}
-                    {formatTime12(appt.time)} — {appt.customerName} ({service?.name})
+                    {formatTime12(appt.time)} — {appt.customerName} ({service?.name},{" "}
+                    {barber?.name ?? "Whoever is available"})
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs capitalize ${STATUS_STYLES[appt.status]}`}

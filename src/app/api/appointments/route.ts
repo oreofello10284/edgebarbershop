@@ -4,8 +4,8 @@ import {
   getAppointments,
   updateAppointmentStatus,
 } from "@/lib/appointments";
-import { BARBER_PIN } from "@/lib/constants";
-import type { ServiceId } from "@/lib/types";
+import { BARBER_PIN, BARBERS } from "@/lib/constants";
+import type { BarberId, ServiceId } from "@/lib/types";
 
 export async function GET(request: NextRequest) {
   const pin = request.headers.get("x-barber-pin");
@@ -19,14 +19,26 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { customerName, customerPhone, customerEmail, serviceId, date, time, notes } =
+    const { customerName, customerPhone, customerEmail, serviceId, barberId, date, time, notes } =
       body;
 
-    if (!customerName?.trim() || !customerPhone?.trim() || !serviceId || !date || !time) {
+    if (
+      !customerName?.trim() ||
+      !customerPhone?.trim() ||
+      !serviceId ||
+      !barberId ||
+      !date ||
+      !time
+    ) {
       return NextResponse.json(
         { error: "Please fill in all required fields." },
         { status: 400 }
       );
+    }
+
+    const knownBarber = BARBERS.some((barber) => barber.id === barberId);
+    if (!knownBarber) {
+      return NextResponse.json({ error: "Unknown barber." }, { status: 400 });
     }
 
     const appointment = await createAppointment({
@@ -34,6 +46,7 @@ export async function POST(request: NextRequest) {
       customerPhone: customerPhone.trim(),
       customerEmail: customerEmail?.trim() || undefined,
       serviceId: serviceId as ServiceId,
+      barberId: barberId as BarberId,
       date,
       time,
       notes: notes?.trim() || undefined,
