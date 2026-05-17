@@ -2,7 +2,9 @@ import { promises as fs } from "fs";
 import path from "path";
 import type { ContactQuestion } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "edgebarbershop-data")
+  : path.join(process.cwd(), "data");
 const QUESTIONS_FILE = path.join(DATA_DIR, "questions.json");
 
 async function ensureQuestionsFile(): Promise<ContactQuestion[]> {

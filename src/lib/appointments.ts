@@ -20,7 +20,9 @@ import {
 } from "./constants";
 import type { Appointment, AppointmentStatus, BarberId, ServiceId } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "edgebarbershop-data")
+  : path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "appointments.json");
 
 async function ensureDataFile(): Promise<Appointment[]> {
